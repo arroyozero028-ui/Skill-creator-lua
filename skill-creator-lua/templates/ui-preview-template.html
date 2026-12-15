@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill-creator-lua - Vista previa de la interfaz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+
+:root {
+  --bg: #0b0d14; --bg2: #11141f; --line: #232840; --ink: #e8ebf7; --ink2: #8f97b8; --brand: #6366f1;
+  --w-window: #0f111a; --w-panel: #161926; --w-item: #1f2335; --w-accent: #6366f1; --w-onaccent: #ffffff;
+  --w-text: #eceffa; --w-sub: #949cb8;
+}
+* { box-sizing: border-box; margin: 0; }
+html { color-scheme: dark; }
+body {
+  background: radial-gradient(1200px 600px at 50% -10%, #1a1f3a 0%, var(--bg) 60%) fixed, var(--bg);
+  color: var(--ink); font: 400 15px/1.5 Inter, system-ui, sans-serif; min-height: 100vh; padding: 28px 16px 56px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; }
+h1 { font: 700 clamp(22px, 4vw, 32px)/1.15 Montserrat, Inter, sans-serif; letter-spacing: -0.01em; }
+h1 span { color: var(--brand); }
+.lead { color: var(--ink2); margin-top: 8px; max-width: 62ch; }
+
+.bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 24px 0 14px; }
+.group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.group > b { font: 600 12px Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); margin-right: 2px; }
+.chip {
+  appearance: none; border: 1px solid var(--line); background: var(--bg2); color: var(--ink); font: 500 13px Inter, sans-serif;
+  padding: 8px 14px; min-height: 40px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  transition: border-color .15s, background .15s;
+}
+.chip:hover { border-color: #3a4170; }
+.chip[aria-pressed="true"] { border-color: var(--brand); background: #1a1d36; }
+.chip i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+.frame { background: var(--bg2); border: 1px solid var(--line); border-radius: 18px; padding: 12px; }
+.viewport { position: relative; width: 100%; overflow: hidden; border-radius: 12px; }
+.screen { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; border-radius: 0; }
+
+/* escenario: escena de juego de mentira */
+.scene { position: absolute; inset: 0; background: linear-gradient(#3a5a8c 0%, #86a9d6 52%, #9bc07a 52.2%, #6b9a4f 100%); }
+.scene .sun { position: absolute; left: 70%; top: 12%; width: 70px; height: 70px; border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 60px #ffe9a8aa; }
+.scene .hill { position: absolute; bottom: 48%; width: 46%; height: 20%; background: #4f7a3a; border-radius: 50% 50% 0 0; }
+.scene .hill.a { left: -6%; } .scene .hill.b { left: 40%; width: 60%; height: 28%; background: #456f33; }
+.scene .block { position: absolute; bottom: 14%; width: 9%; aspect-ratio: 1; background: #c9885a; border: 2px solid #a86b3f; border-radius: 4px; }
+.roblox-ui { position: absolute; inset: 0; pointer-events: none; transition: opacity .2s; }
+.roblox-ui.off { opacity: 0; }
+.rb-menu { position: absolute; left: 12px; top: 8px; width: 38px; height: 38px; border-radius: 10px; background: #0007; border: 1px dashed #fff8; }
+.rb-chat { position: absolute; left: 58px; top: 8px; width: 38px; height: 38px; border-radius: 10px; background: #0007; border: 1px dashed #fff8; }
+.rb-stick { position: absolute; left: 4%; bottom: 8%; width: 110px; height: 110px; border-radius: 50%; background: #fff2; border: 2px dashed #fff8; }
+.rb-jump { position: absolute; right: 5%; bottom: 9%; width: 78px; height: 78px; border-radius: 50%; background: #fff2; border: 2px dashed #fff8; }
+.rb-tag { position: absolute; font: 600 10px Inter, sans-serif; color: #fff; background: #0009; padding: 2px 6px; border-radius: 6px; }
+
+/* ---------- ventana del hub (medidas = las del codigo Lua) ---------- */
+.window {
+  position: absolute; left: 50%; top: 50%; width: 520px; height: 300px; background: var(--w-window); border-radius: 14px;
+  box-shadow: 0 20px 60px #0009;
+  overflow: hidden; color: var(--w-text); font-family: Montserrat, Inter, sans-serif; user-select: none; touch-action: none;
+  transition: opacity .28s ease, transform .28s cubic-bezier(.34,1.56,.64,1);
+}
+.window::after { /* UIStroke: se dibuja por encima de todo el contenido */
+  content: ""; position: absolute; inset: 0; border-radius: 14px; pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--w-accent) 65%, transparent);
+}
+.window.hidden { opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+.topbar { height: 42px; background: var(--w-panel); display: flex; align-items: center; padding: 0 10px 0 16px; cursor: grab; }
+.topbar .title { font-weight: 700; font-size: 16px; flex: 1; }
+.hbtn {
+  width: 34px; height: 30px; border-radius: 8px; border: 0; background: var(--w-item); color: var(--w-text); cursor: pointer;
+  font: 700 18px/1 Montserrat, sans-serif; margin-left: 8px; display: grid; place-items: center; padding-bottom: 2px;
+}
+.body { display: flex; height: 258px; }
+.side { width: 132px; background: var(--w-panel); padding: 10px 10px 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; scrollbar-width: none; }
+.tab {
+  height: 38px; border: 0; border-radius: 8px; background: var(--w-item); color: var(--w-sub); font: 500 14px Montserrat, sans-serif;
+  cursor: pointer; flex: none; transition: background .15s, color .15s;
+}
+.tab.on { background: var(--w-accent); color: var(--w-onaccent); }
+.page { flex: 1; overflow-y: auto; padding: 12px 14px 12px 12px; display: none; flex-direction: column; gap: 8px; scrollbar-width: thin; scrollbar-color: var(--w-accent) transparent; }
+.page.on { display: flex; }
+.sec { flex: none; height: 20px; font: 700 12px/20px Montserrat, sans-serif; color: var(--w-accent); letter-spacing: .02em; }
+.lab { flex: none; min-height: 22px; font: 500 14px/22px Montserrat, sans-serif; color: var(--w-sub); }
+.card { flex: none; position: relative; background: var(--w-item); border-radius: 10px; height: 44px; transition: background .08s; }
+.card .t { position: absolute; left: 14px; top: 0; bottom: 0; right: 80px; display: flex; align-items: center; font: 500 14px Montserrat, sans-serif; }
+.card.tog, .card.btn { cursor: pointer; }
+.track { position: absolute; right: 14px; top: 10px; width: 46px; height: 24px; border-radius: 99px; background: var(--w-panel); transition: background .15s; }
+.track::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.card.on .track { background: var(--w-accent); }
+.card.on .track::after { transform: translateX(22px); }
+.card.sld { height: 60px; touch-action: none; }
+.card.sld .t { top: 6px; bottom: auto; height: 22px; right: 100px; }
+.card.sld .v { position: absolute; right: 14px; top: 6px; height: 22px; font: 700 14px/22px Montserrat, sans-serif; color: var(--w-accent); }
+.bar2 { position: absolute; left: 14px; right: 14px; top: 40px; height: 8px; border-radius: 99px; background: var(--w-panel); }
+.fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--w-accent); }
+.knob { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); }
+.card.btn { display: grid; place-items: center; font: 500 14px Montserrat, sans-serif; }
+.card.btn.flash { background: var(--w-accent); }
+.card .t.sel { right: 170px; }
+.selbtn { position: absolute; right: 10px; top: 7px; width: 140px; height: 30px; border: 0; border-radius: 8px; background: var(--w-panel); color: var(--w-accent); font: 700 13px Montserrat, sans-serif; cursor: pointer; }
+
+/* cuadrado minimizado: 44x44 con borde arcoiris giratorio */
+.square {
+  position: absolute; width: 44px; height: 44px; border-radius: 13px; padding: 3px; cursor: pointer; touch-action: none; user-select: none;
+  background: conic-gradient(from var(--angle), #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); animation: spin 2.4s linear infinite;
+  transform: translate(-50%, -50%) scale(1); transition: transform .25s cubic-bezier(.34,1.56,.64,1), opacity .15s;
+}
+.square.hidden { transform: translate(-50%, -50%) scale(0); opacity: 0; pointer-events: none; }
+.square span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 10px; background: var(--w-window); color: var(--w-text); font: 700 20px Montserrat, sans-serif; }
+@keyframes spin { to { --angle: 360deg; } }
+
+.toasts { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
+.toast {
+  width: 280px; height: 40px; border-radius: 10px; background: var(--w-panel); color: var(--w-text); box-shadow: inset 0 0 0 1px var(--w-accent);
+  display: grid; place-items: center; font: 500 13px Montserrat, sans-serif; animation: toast 2.8s ease forwards;
+}
+@keyframes toast { 0% { opacity: 0; transform: translateY(-8px); } 8%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 18px; }
+.note { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.note h3 { font: 600 14px Montserrat, sans-serif; margin-bottom: 6px; }
+.note p, .note li { color: var(--ink2); font-size: 14px; }
+.note ul { padding-left: 18px; }
+.note code { background: #1a1e33; border-radius: 6px; padding: 1px 6px; font: 500 12.5px ui-monospace, Menlo, monospace; color: #c7ccf5; }
+.foot { margin-top: 18px; color: var(--ink2); font-size: 13px; }
+
+@media (max-width: 560px) { body { padding: 20px 16px 40px; } .frame { padding: 8px; border-radius: 14px; } }
+@media (prefers-reduced-motion: reduce) { .square, .window, .toast { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span id="hubTitle">Mi Hub</span> &middot; vista previa de la interfaz</h1>
+  <p class="lead">Maqueta fiel del script: mismas medidas, colores y animaciones que el c&oacute;digo Lua. Toca el cuadrado, cambia de pesta&ntilde;a, mueve los deslizadores y prueba los temas.</p>
+
+  <div class="bar">
+    <div class="group" id="themeChips" role="group" aria-label="Tema"><b>Tema</b></div>
+    <div class="group" role="group" aria-label="Dispositivo">
+      <b>Pantalla</b>
+      <button class="chip" id="devPc" aria-pressed="true">PC</button>
+      <button class="chip" id="devMobile" aria-pressed="false">M&oacute;vil</button>
+    </div>
+    <div class="group">
+      <button class="chip" id="btnToggle">Minimizar</button>
+      <button class="chip" id="btnGuides" aria-pressed="true">Controles de Roblox</button>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="viewport" id="viewport">
+      <div class="screen" id="screen">
+        <div class="scene"><div class="sun"></div><div class="hill a"></div><div class="hill b"></div>
+          <div class="block" style="left:58%"></div><div class="block" style="left:72%;width:6%"></div></div>
+        <div class="roblox-ui" id="rbui">
+          <div class="rb-menu"></div><div class="rb-chat"></div><div class="rb-stick"></div><div class="rb-jump"></div>
+          <span class="rb-tag" style="left:12px;top:52px">men&uacute; y chat de Roblox</span>
+          <span class="rb-tag" style="left:4%;bottom:calc(8% + 116px)">joystick</span>
+          <span class="rb-tag" style="right:5%;bottom:calc(9% + 84px)">salto</span>
+        </div>
+        <div class="window hidden" id="win">
+          <div class="topbar" id="top"><div class="title" id="winTitle">Mi Hub</div>
+            <button class="hbtn" id="minBtn" aria-label="Minimizar">-</button><button class="hbtn" id="closeBtn" aria-label="Cerrar">x</button></div>
+          <div class="body"><div class="side" id="side"></div><div id="pages" style="flex:1;min-width:0;display:flex"></div></div>
+        </div>
+        <div class="square hidden" id="sq"><span id="sqIcon">M</span></div>
+        <div class="toasts" id="toasts"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="note"><h3>Medidas (iguales al c&oacute;digo)</h3>
+      <ul><li>Ventana <code>520 x 300</code>, esquinas 14</li><li>Barra superior <code>42</code>, lateral <code>132</code></li><li>Controles <code>44</code> de alto (t&aacute;ctil &ge; 40)</li><li>Cuadrado minimizado <code>44 x 44</code></li></ul></div>
+    <div class="note"><h3>C&oacute;mo se usa</h3>
+      <ul><li>Toca el cuadrado para abrir</li><li><code>-</code> lo vuelve cuadrado</li><li>Arrastra la barra superior o el cuadrado</li><li>En PC: tecla configurable (<code>RightShift</code>)</li></ul></div>
+    <div class="note"><h3>Qu&eacute; no es</h3>
+      <p>Es una maqueta web, no Roblox: la tipograf&iacute;a es parecida a Gotham y las sombras var&iacute;an un poco. Las posiciones y tama&ntilde;os s&iacute; coinciden.</p></div>
+  </div>
+  <p class="foot">Generado con la skill Skill-creator-lua. Para tu propio script cambia <code>HUB</code> y <code>PAGES</code> en el bloque <code>&lt;script&gt;</code> de este archivo.</p>
+</div>
+
+<script>
+// ===================== EDITA SOLO ESTO PARA TU SCRIPT =====================
+const HUB = { name: "Mi Hub", icon: "M", theme: "Medianoche" };
+
+const PAGES = {
+  "Principal": [
+    { type: "section", text: "Personaje" },
+    { type: "toggle", text: "Velocidad personalizada", on: true },
+    { type: "slider", text: "Velocidad", min: 16, max: 120, value: 32, step: 1 },
+    { type: "toggle", text: "Salto personalizado", on: false },
+    { type: "slider", text: "Fuerza de salto", min: 50, max: 200, value: 80, step: 5 }
+  ],
+  "Utilidades": [
+    { type: "section", text: "Comodidad" },
+    { type: "toggle", text: "Salto infinito", on: false },
+    { type: "toggle", text: "Anti-AFK (experimental)", on: true },
+    { type: "section", text: "Servidor" },
+    { type: "button", text: "Reconectar al mismo juego", toast: "Reconectando..." },
+    { type: "button", text: "Copiar PlaceId", toast: "PlaceId copiado" }
+  ],
+  "Ajustes": [
+    { type: "section", text: "Apariencia" },
+    { type: "selector", text: "Tema", themes: true },
+    { type: "toggle", text: "Notificaciones", on: true },
+    { type: "section", text: "Hub" },
+    { type: "button", text: "Cerrar y descargar el hub", toast: "Hub cerrado" }
+  ],
+  "Info": [
+    { type: "section", text: "Sesion" },
+    { type: "label", text: "Ejecutor: Delta" },
+    { type: "label", text: "PlaceId: 0000000000" },
+    { type: "label", text: "Jugadores: 12" },
+    { type: "label", text: "FPS: 60" }
+  ]
+};
+// ==========================================================================
+
+// Mismos colores que THEMES en hub-ui-template.lua
+const THEMES = {
+  Medianoche: { window: "#0f111a", panel: "#161926", item: "#1f2335", accent: "#6366f1", onaccent: "#ffffff", text: "#eceffa", sub: "#949cb8" },
+  Aurora:     { window: "#0a181a", panel: "#0e2225", item: "#143034", accent: "#2dd4bf", onaccent: "#0a181a", text: "#e6fcf8", sub: "#82b4af" },
+  Atardecer:  { window: "#1c1018", panel: "#281622", item: "#381e2e", accent: "#fb7185", onaccent: "#1c1018", text: "#ffeef2", sub: "#c896a5" },
+  Mono:       { window: "#121212", panel: "#1a1a1a", item: "#262626", accent: "#ebebeb", onaccent: "#141414", text: "#f5f5f5", sub: "#969696" }
+};
+const THEME_ORDER = ["Medianoche", "Aurora", "Atardecer", "Mono"];
+const DEVICES = { pc: { w: 960, h: 540 }, mobile: { w: 740, h: 340 } };
+
+const $ = (id) => document.getElementById(id);
+const screenEl = $("screen"), viewport = $("viewport"), win = $("win"), sq = $("sq");
+let theme = HUB.theme, device = "pc", isOpen = false, activeTab = null, winScale = 1;
+let winPos = { x: 0.5, y: 0.5 }, sqPos = { x: 0.06, y: 0.4 };
+
+function baseScale() {
+  const d = DEVICES[device];
+  return Math.min(Math.max(Math.min(d.w / 640, d.h / 380), 0.55), 1.15);
+}
+function layout() {
+  const d = DEVICES[device], box = viewport.clientWidth, k = box / d.w;
+  screenEl.style.width = d.w + "px"; screenEl.style.height = d.h + "px";
+  screenEl.style.transform = "scale(" + k + ")";
+  viewport.style.height = Math.round(d.h * k) + "px";
+  winScale = baseScale();
+  place();
+}
+function place() {
+  const d = DEVICES[device];
+  win.style.left = winPos.x * d.w + "px"; win.style.top = winPos.y * d.h + "px";
+  win.style.transform = "translate(-50%,-50%) scale(" + (isOpen ? winScale : winScale * 0.85) + ")";
+  sq.style.left = sqPos.x * d.w + "px"; sq.style.top = sqPos.y * d.h + "px";
+}
+function applyTheme(name) {
+  const t = THEMES[name]; if (!t) return;
+  theme = name;
+  const r = document.documentElement.style;
+  r.setProperty("--w-window", t.window); r.setProperty("--w-panel", t.panel); r.setProperty("--w-item", t.item);
+  r.setProperty("--w-accent", t.accent); r.setProperty("--w-onaccent", t.onaccent); r.setProperty("--w-text", t.text); r.setProperty("--w-sub", t.sub);
+  document.querySelectorAll("#themeChips .chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.theme === name)));
+  document.querySelectorAll(".selbtn[data-themes]").forEach((b) => (b.textContent = name));
+}
+function toast(text) {
+  const el = document.createElement("div"); el.className = "toast"; el.textContent = text;
+  $("toasts").appendChild(el); setTimeout(() => el.remove(), 2900);
+}
+function open() {
+  if (isOpen) return; isOpen = true;
+  sq.classList.add("hidden"); win.classList.remove("hidden"); place();
+  $("btnToggle").textContent = "Minimizar";
+}
+function close() {
+  if (!isOpen) return; isOpen = false;
+  win.classList.add("hidden"); place();
+  setTimeout(() => { if (!isOpen) sq.classList.remove("hidden"); }, 200);
+  $("btnToggle").textContent = "Abrir";
+}
+function selectTab(name) {
+  activeTab = name;
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.dataset.tab === name));
+  document.querySelectorAll(".page").forEach((p) => p.classList.toggle("on", p.dataset.tab === name));
+}
+
+function build() {
+  $("hubTitle").textContent = HUB.name; $("winTitle").textContent = HUB.name; $("sqIcon").textContent = HUB.icon;
+  const side = $("side"), pages = $("pages");
+  Object.keys(PAGES).forEach((name, i) => {
+    const tab = document.createElement("button"); tab.className = "tab"; tab.dataset.tab = name; tab.textContent = name;
+    tab.onclick = () => selectTab(name); side.appendChild(tab);
+    const page = document.createElement("div"); page.className = "page"; page.dataset.tab = name; page.style.flex = "1";
+    PAGES[name].forEach((c) => page.appendChild(control(c))); pages.appendChild(page);
+    if (i === 0) activeTab = name;
+  });
+  selectTab(activeTab);
+}
+
+function control(c) {
+  const el = document.createElement("div");
+  if (c.type === "section") { el.className = "sec"; el.textContent = c.text.toUpperCase(); return el; }
+  if (c.type === "label") { el.className = "lab"; el.textContent = c.text; return el; }
+  el.className = "card";
+  const t = document.createElement("div"); t.className = "t"; t.textContent = c.text; el.appendChild(t);
+  if (c.type === "toggle") {
+    el.classList.add("tog"); if (c.on) el.classList.add("on");
+    el.insertAdjacentHTML("beforeend", '<div class="track"></div>');
+    el.onclick = () => el.classList.toggle("on");
+  } else if (c.type === "button") {
+    el.classList.add("btn"); el.textContent = c.text;
+    el.onclick = () => { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 140); if (c.toast) toast(c.toast); };
+  } else if (c.type === "selector") {
+    t.classList.add("sel");
+    const b = document.createElement("button"); b.className = "selbtn";
+    if (c.themes) {
+      b.dataset.themes = "1"; b.textContent = theme;
+      b.onclick = () => applyTheme(THEME_ORDER[(THEME_ORDER.indexOf(theme) + 1) % THEME_ORDER.length]);
+    }
+    el.appendChild(b);
+  } else if (c.type === "slider") {
+    el.classList.add("sld");
+    el.insertAdjacentHTML("beforeend", '<div class="v"></div><div class="bar2"><div class="fill"></div><div class="knob"></div></div>');
+    const bar = el.querySelector(".bar2"), fill = el.querySelector(".fill"), knob = el.querySelector(".knob"), v = el.querySelector(".v");
+    let value = c.value, drag = false;
+    const draw = () => { const a = (value - c.min) / (c.max - c.min); fill.style.width = a * 100 + "%"; knob.style.left = a * 100 + "%"; v.textContent = value; };
+    const setX = (x) => {
+      const r = bar.getBoundingClientRect(), a = Math.min(Math.max((x - r.left) / r.width, 0), 1);
+      value = Math.min(Math.max(Math.round((c.min + (c.max - c.min) * a) / c.step) * c.step, c.min), c.max); draw();
+    };
+    el.addEventListener("pointerdown", (e) => { if (e.clientY - el.getBoundingClientRect().top > 26 * (el.getBoundingClientRect().height / 60)) { drag = true; el.setPointerCapture(e.pointerId); setX(e.clientX); } });
+    el.addEventListener("pointermove", (e) => { if (drag) setX(e.clientX); });
+    el.addEventListener("pointerup", () => (drag = false)); el.addEventListener("pointercancel", () => (drag = false));
+    draw();
+  }
+  return el;
+}
+
+// Arrastre: menos de 6 px cuenta como toque (igual que makeDraggable en la plantilla Lua)
+function draggable(handle, pos, onClick) {
+  let start = null, moved = 0, origin = null;
+  handle.addEventListener("pointerdown", (e) => { start = { x: e.clientX, y: e.clientY }; origin = { x: pos.x, y: pos.y }; moved = 0; handle.setPointerCapture(e.pointerId); });
+  handle.addEventListener("pointermove", (e) => {
+    if (!start) return;
+    const k = viewport.clientWidth / DEVICES[device].w, dx = (e.clientX - start.x) / k, dy = (e.clientY - start.y) / k;
+    moved = Math.max(moved, Math.hypot(dx, dy));
+    if (moved > 6) { const d = DEVICES[device]; pos.x = Math.min(Math.max(origin.x + dx / d.w, 0.02), 0.98); pos.y = Math.min(Math.max(origin.y + dy / d.h, 0.04), 0.96); place(); }
+  });
+  const end = () => { if (start && moved <= 6 && onClick) onClick(); start = null; };
+  handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", () => (start = null));
+}
+
+function init() {
+  THEME_ORDER.forEach((n) => {
+    const b = document.createElement("button"); b.className = "chip"; b.dataset.theme = n; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = '<i style="background:' + THEMES[n].accent + '"></i>' + n; b.onclick = () => applyTheme(n);
+    $("themeChips").appendChild(b);
+  });
+  build(); applyTheme(theme); layout();
+  $("devPc").onclick = () => setDevice("pc"); $("devMobile").onclick = () => setDevice("mobile");
+  $("btnToggle").onclick = () => (isOpen ? close() : open());
+  $("btnGuides").onclick = (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(on)); $("rbui").classList.toggle("off", !on); };
+  $("minBtn").onclick = close; $("closeBtn").onclick = () => { close(); toast("Hub cerrado (en Roblox se descarga)"); };
+  draggable($("top"), winPos); draggable(sq, sqPos, open);
+  window.addEventListener("resize", layout);
+  if ("ResizeObserver" in window) new ResizeObserver(layout).observe(viewport);
+  setTimeout(() => { open(); toast(HUB.name + " cargado - Delta"); }, 250);
+}
+function setDevice(d) {
+  device = d; $("devPc").setAttribute("aria-pressed", String(d === "pc")); $("devMobile").setAttribute("aria-pressed", String(d === "mobile"));
+  sqPos = d === "pc" ? { x: 0.06, y: 0.4 } : { x: 0.08, y: 0.4 }; layout();
+}
+init();
+</script>
+</body>
+</html>
