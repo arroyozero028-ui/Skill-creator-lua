@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="Montserrat, Inter, Arial, sans-serif">
+  <title>Vista previa de la interfaz de Skill-creator-lua</title>
+  <defs>
+    <linearGradient id="rb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff0000"/><stop offset="0.2" stop-color="#ffff00"/><stop offset="0.4" stop-color="#00ff00"/>
+      <stop offset="0.6" stop-color="#00ffff"/><stop offset="0.8" stop-color="#0000ff"/><stop offset="1" stop-color="#ff00ff"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a5a8c"/><stop offset="1" stop-color="#86a9d6"/>
+    </linearGradient>
+    <clipPath id="win"><rect x="140" y="70" width="520" height="300" rx="14"/></clipPath>
+  </defs>
+  <rect width="800" height="450" rx="16" fill="url(#sky)"/>
+  <rect y="248" width="800" height="202" fill="#6b9a4f"/>
+  <circle cx="650" cy="62" r="30" fill="#ffe9a8"/>
+
+  <!-- cuadrado minimizado con borde arcoiris -->
+  <rect x="48" y="78" width="44" height="44" rx="11" fill="#0f111a" stroke="url(#rb)" stroke-width="4"/>
+  <text x="70" y="108" text-anchor="middle" font-size="20" font-weight="700" fill="#eceffa">M</text>
+
+  <!-- ventana -->
+  <rect x="140" y="70" width="520" height="300" rx="14" fill="#0f111a"/>
+  <g clip-path="url(#win)">
+    <rect x="140" y="70" width="520" height="42" fill="#161926"/>
+    <rect x="140" y="112" width="132" height="258" fill="#161926"/>
+    <text x="156" y="97" font-size="16" font-weight="700" fill="#eceffa">Mi Hub</text>
+    <rect x="580" y="76" width="34" height="30" rx="8" fill="#1f2335"/><text x="597" y="98" text-anchor="middle" font-size="18" font-weight="700" fill="#eceffa">-</text>
+    <rect x="622" y="76" width="34" height="30" rx="8" fill="#1f2335"/><text x="639" y="97" text-anchor="middle" font-size="16" font-weight="700" fill="#eceffa">x</text>
+
+    <rect x="150" y="122" width="112" height="38" rx="8" fill="#6366f1"/><text x="206" y="146" text-anchor="middle" font-size="14" fill="#ffffff">Principal</text>
+    <rect x="150" y="166" width="112" height="38" rx="8" fill="#1f2335"/><text x="206" y="190" text-anchor="middle" font-size="14" fill="#949cb8">Utilidades</text>
+    <rect x="150" y="210" width="112" height="38" rx="8" fill="#1f2335"/><text x="206" y="234" text-anchor="middle" font-size="14" fill="#949cb8">Ajustes</text>
+    <rect x="150" y="254" width="112" height="38" rx="8" fill="#1f2335"/><text x="206" y="278" text-anchor="middle" font-size="14" fill="#949cb8">Info</text>
+
+    <text x="284" y="136" font-size="12" font-weight="700" fill="#6366f1">PERSONAJE</text>
+    <rect x="284" y="146" width="362" height="44" rx="10" fill="#1f2335"/>
+    <text x="298" y="173" font-size="14" fill="#eceffa">Velocidad personalizada</text>
+    <rect x="586" y="156" width="46" height="24" rx="12" fill="#6366f1"/><circle cx="621" cy="168" r="9" fill="#ffffff"/>
+    <rect x="284" y="198" width="362" height="60" rx="10" fill="#1f2335"/>
+    <text x="298" y="220" font-size="14" fill="#eceffa">Velocidad</text><text x="632" y="220" text-anchor="end" font-size="14" font-weight="700" fill="#6366f1">32</text>
+    <rect x="298" y="236" width="334" height="8" rx="4" fill="#161926"/><rect x="298" y="236" width="80" height="8" rx="4" fill="#6366f1"/><circle cx="378" cy="240" r="8" fill="#ffffff"/>
+    <rect x="284" y="266" width="362" height="44" rx="10" fill="#1f2335"/>
+    <text x="298" y="293" font-size="14" fill="#eceffa">Salto personalizado</text>
+    <rect x="586" y="276" width="46" height="24" rx="12" fill="#161926"/><circle cx="598" cy="288" r="9" fill="#ffffff"/>
+  </g>
+  <rect x="141" y="71" width="518" height="298" rx="13" fill="none" stroke="#6366f1" stroke-opacity="0.65" stroke-width="2"/>
+
+  <!-- notificacion -->
+  <rect x="260" y="14" width="280" height="40" rx="10" fill="#161926" stroke="#6366f1" stroke-width="2"/>
+  <text x="400" y="39" text-anchor="middle" font-size="13" fill="#eceffa">Mi Hub cargado - Delta</text>
+
+  <text x="400" y="420" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff" fill-opacity="0.9">Esquema de la interfaz. Interactiva: preview/index.html</text>
+</svg>
